@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Popuri Anuraag: the Ten Rings portfolio</title>
+<meta name="claude:search" content="Interactive 3D portfolio of Popuri Anuraag. An opening slide with a lock of ten metal rings leads to a dark lake, six project worlds, a technology constellation, a timeline, an interactive art section and a soundtrack.">
+<meta name="description" content="Portfolio of Popuri Anuraag, final-year Computer Science and Data Science student at GITAM University. Six projects in AI, machine learning and data analytics, plus experience, skills and art.">
+<meta name="theme-color" content="#07080b">
+<meta property="og:title" content="Popuri Anuraag: the Ten Rings portfolio">
+<meta property="og:description" content="Six projects in AI, machine learning and data analytics, explored through ten 3D rings.">
+<meta property="og:type" content="website">
+<link rel="preload" href="assets/fonts/aboreto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307080b'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23e2b04a' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/scene/first.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/dragon/head-color.webp" as="image" crossorigin><link rel="preload" href="assets/dragon/head-normal.webp" as="image" crossorigin><link rel="preload" href="assets/dragon/head-orm.webp" as="image" crossorigin>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body class="locked">
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+
+<!-- opening slide: the 3D lock of ten rings turns behind this, with ENTER at its centre -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <button class="enter" id="enter" type="button"><svg viewBox="0 0 200 200" aria-hidden="true"><g class="e-ticks"><line x1="100" y1="2" x2="100" y2="12" transform="rotate(0 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(6 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(12 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(18 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(24 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(30 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(36 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(42 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(48 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(54 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(60 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(66 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(72 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(78 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(84 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(90 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(96 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(102 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(108 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(114 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(120 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(126 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(132 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(138 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(144 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(150 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(156 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(162 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(168 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(174 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(180 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(186 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(192 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(198 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(204 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(210 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(216 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(222 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(228 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(234 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(240 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(246 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(252 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(258 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(264 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(270 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(276 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(282 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(288 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(294 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(300 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(306 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(312 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(318 100 100)"/><line x1="100" y1="2" x2="100" y2="12" transform="rotate(324 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(330 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(336 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(342 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(348 100 100)"/><line x1="100" y1="6" x2="100" y2="12" transform="rotate(354 100 100)"/></g><circle class="e-track" cx="100" cy="100" r="84"/><circle class="e-fill" cx="100" cy="100" r="84" pathLength="100"/></svg><span class="e-word" aria-hidden="true"><i>E</i><i>N</i><i>T</i><i>E</i><i>R</i></span><span class="sr">Enter the portfolio</span></button>
+  <div class="slide-copy"><h2 id="gateTitle">Popuri Anuraag</h2><p id="gateStatus" role="status">Assembling</p></div>
+  <div class="slide-foot"><button class="btn bare" id="soundToggle" type="button" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="soundLabel">Sound off</span></button><button class="btn bare" id="gateSkip" type="button">Skip the opening</button></div>
+</div>
+<button id="skipIntro" class="btn skip" type="button" hidden>Skip</button>
+
+<div id="page">
+<a class="skip-link" href="#projects">Skip to projects</a>
+<header class="topbar" id="topbar">
+  <a class="brand" href="#top"><span class="brand-ring" aria-hidden="true"></span>Popuri Anuraag</a>
+  <nav class="topnav" aria-label="Main"><a href="#rings">Rings</a><a href="#projects">Projects</a><a href="#journey">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#artist">Art</a><a href="#contact">Contact</a></nav>
+  <a class="icon-btn" href="https://github.com/anuraag55-git" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg></a>
+  <button type="button" class="btn map-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileNav"><span aria-hidden="true"></span>Ring map</button>
+</header>
+
+<main>
+  <section id="top" class="hero" data-scene="top">
+    <div class="hero-inner">
+      <h1 aria-label="Anuraag"><span aria-hidden="true" data-split>ANURAAG</span></h1>
+      <p class="hero-role">Computer Science and Data Science student at GITAM University. I build intelligent applications, and I draw.</p>
+      <div class="actions"><a class="btn primary" href="#rings">Explore the ten rings</a><a class="btn" href="#projects">Go to projects</a></div>
+    </div>
+  </section>
+
+  <section id="rings" class="wheel" data-scene="rings" aria-label="The ten rings">
+    <div class="wheel-stage">
+      <div class="wheel-copy" aria-live="polite">
+        <h2 id="ringName">Campaign Analytics</h2>
+        <p id="ringText"></p>
+        <p class="ring-form" id="ringForm"></p>
+        <button type="button" class="btn primary" id="ringGo">Enter</button>
+      </div>
+      <div class="wheel-nav">
+        <button type="button" class="icon-btn" id="ringPrev" aria-label="Previous ring"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <ol id="ringPicker"></ol>
+        <button type="button" class="icon-btn" id="ringNext" aria-label="Next ring"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="chapter" data-scene="projects">
+    <div class="wrap">
+      <h2>Six projects, six worlds</h2>
+      <p class="lede">Step through a ring to walk around a project: the problem, what I built, how it works and the real screenshots.</p>
+      <div id="projectList"></div>
+      <noscript><p>This page needs JavaScript for its 3D scenes. My projects are on <a href="https://github.com/anuraag55-git">GitHub</a>.</p></noscript>
+    </div>
+  </section>
+
+  <section id="evidence" class="chapter" data-scene="evidence">
+    <div class="wrap">
+      <h2>The real thing</h2>
+      <p class="lede">Exports and captures from the projects themselves. Select one to look closer.</p>
+      <div class="wall" id="wall"></div>
+    </div>
+  </section>
+
+  <section id="journey" class="chapter" data-scene="journey">
+    <div class="wrap split">
+      <figure class="seal-fig"><div class="porthole open" data-ring="6" data-ring-scale="1.4" data-ring-yaw="0.12"><canvas id="seal" role="img" aria-label="An animated seal drawn from the letters of the name Anuraag"></canvas></div></figure>
+      <div class="copy">
+        <h2>About me</h2>
+        <p class="big">I’m Anuraag, a final-year Computer Science and Data Science student at GITAM University, Visakhapatnam.</p>
+        <p>I enjoy exploring technology, building intelligent applications and learning about AI and data science. I also draw, and I was an artist in two college clubs.</p>
+        <p class="aside">The seal is my signature here. Each band is computed from one letter of my name.</p>
+      </div>
+    </div>
+    <div class="wrap time" id="timeline" role="group" aria-label="Timeline"></div>
+  </section>
+
+  <section id="skills" class="chapter" data-scene="skills">
+    <div class="wrap split flip stars">
+      <div class="porthole open" data-ring="7" data-ring-scale="1.4"><canvas id="stars" role="img" aria-label="Rotating constellation of the tools I use, joined to the projects that use them. The same information is in the text beside it."></canvas></div>
+      <div class="copy">
+        <h2>Technical skills</h2>
+        <p>Each star is a tool I use. Threads run to the projects built with it. Drag to turn the sky, or pick an area.</p>
+        <div class="skill-list" id="skillList" role="group" aria-label="Skill areas"></div>
+        <div class="skill-where" aria-live="polite"><p id="skillTools"></p><p id="skillWhere"></p><div class="actions" id="skillLinks"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" class="chapter" data-scene="experience">
+    <div class="wrap">
+      <h2>Experience and education</h2>
+      <div class="strands">
+        <article><p class="when">May to June 2026</p><h3>Full Stack Developer Intern</h3><p class="where">Steel City Securities</p><p>Worked on an eKYC onboarding application, with identity verification APIs and automated validation workflows.</p></article>
+        <div class="porthole open small" data-ring="9" data-ring-scale="1.4" aria-hidden="true"></div>
+        <article id="education"><p class="when">2023 to 2027</p><h3>B.Tech, Computer Science and Data Science</h3><p class="where">GITAM University, Visakhapatnam</p><p>Final-year student. Current CGPA 7.82 out of 10.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="artist" class="chapter artist" data-scene="artist">
+    <div class="wrap">
+      <header class="a-head"><h2>The other<br>half draws</h2><div class="porthole open small" data-ring="8" data-ring-scale="1.4" data-ring-yaw="-0.15" aria-hidden="true"></div><p class="big">I build software, and I draw. At GITAM I was an artist in two clubs: Kalakrithi and Anime &amp; Manga. This is how I would explain the two to a computer.</p></header>
+
+      <article class="spread one">
+        <figure><canvas id="tone" role="img" aria-label="A still life of a sphere and a ring, shaded live with short pencil-like strokes. The pointer moves the light."></canvas><figcaption>Move the light. The page shades itself, one stroke at a time.</figcaption></figure>
+        <div><h3>Kalakrithi<br>Arts Club</h3><p class="word" aria-hidden="true">Tone</p><p>Shading is patience made visible. No single stroke matters; the form arrives when there are enough of them.</p></div>
+      </article>
+
+      <article class="spread two">
+        <div><h3>Anime &amp;<br>Manga Club</h3><p class="word" aria-hidden="true">Line</p><p>Manga works the other way. A few lines, all aimed at one point, and a still page moves.</p></div>
+        <figure><canvas id="line" role="img" aria-label="Three comic panels with focus lines, speed lines and halftone dots, all aimed at the pointer."></canvas><figcaption>Point anywhere. Every panel turns to face you.</figcaption></figure>
+      </article>
+
+      <article class="ink">
+        <div class="ink-head"><h3>Your turn</h3><p>The sheet is empty. Some shapes are noticed.</p><div class="ink-tools"><button class="btn" type="button" id="inkGold" aria-pressed="false">Gold ink</button><button class="btn" type="button" id="wipe">Clear the paper</button></div></div>
+        <canvas id="ink" width="1600" height="560" role="img" aria-label="Drawing paper. Draw with a mouse, pen or finger."></canvas>
+      </article>
+      <p class="aside">The two studies are drawn live by code. They are experiments, not my club work.</p>
+    </div>
+  </section>
+
+  <section id="contact" class="finale" data-scene="contact">
+    <div class="finale-inner">
+      <h2 id="endTitle">Ten rings. Add yours.</h2>
+      <p id="endText">Put your name on an eleventh ring and it joins the others. Then write to me, if something here interested you.</p>
+      <form class="forge" id="forge"><label class="sr" for="guest">Your name</label><input id="guest" name="guest" type="text" maxlength="18" autocomplete="off" placeholder="Your name"><button class="btn" type="submit">Forge my ring</button></form>
+      <p class="mail"><a href="mailto:anupopuri889@gmail.com">anupopuri889@gmail.com</a></p>
+      <div class="actions"><a class="btn primary" id="mailBtn" href="mailto:anupopuri889@gmail.com">Email me</a><a class="btn" href="https://github.com/anuraag55-git" target="_blank" rel="noopener noreferrer">GitHub</a><a class="btn bare" href="#top">Back to the start</a></div>
+    </div>
+  </section>
+</main>
+<footer><p>Popuri Anuraag. The rings, lake, studies and project worlds are original and drawn in real time by code.</p></footer>
+</div>
+
+<!-- ring map: every destination on one dial -->
+<div class="mobile-nav" id="mobileNav" role="dialog" aria-modal="true" aria-labelledby="mapTitle" hidden>
+  <div class="map-bar"><h2 id="mapTitle">Ring map</h2><button type="button" class="icon-btn" id="mobileClose" aria-label="Close ring map"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  <nav class="dial" id="dial" aria-label="All ten rings"></nav>
+  <p class="map-more"><a href="#top">Start</a><a href="#evidence">Screenshots</a><a href="#contact">Contact</a></p>
+</div>
+
+<!-- project world -->
+<div id="world" role="dialog" aria-modal="true" aria-labelledby="worldTitle" hidden>
+  <div class="world-bar"><button type="button" class="btn" id="worldClose"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Back to the rings</button><nav class="world-dots" id="worldDots" aria-label="Case study parts"></nav></div>
+  <div class="world-scroll" id="worldScroll" data-lenis-prevent tabindex="-1"></div>
+</div>
+
+<!-- image viewer -->
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Image viewer" hidden>
+  <div class="v-stage" id="vStage"><img id="vImg" alt="" draggable="false"></div>
+  <div class="v-bar">
+    <p><b id="vKind"></b> <span id="vCap"></span></p>
+    <div class="v-tools"><span id="vCount"></span>
+      <button type="button" class="icon-btn" id="vOut" aria-label="Zoom out">&minus;</button><button type="button" class="icon-btn" id="vIn" aria-label="Zoom in">+</button>
+      <button type="button" class="icon-btn" id="vPrev" aria-label="Previous image"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button type="button" class="icon-btn" id="vNext" aria-label="Next image"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button type="button" class="icon-btn" id="vClose" aria-label="Close image viewer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+  </div>
+</div>
+
+<!-- soundtrack -->
+<div class="player" id="player" role="group" aria-label="Soundtrack">
+  <button type="button" class="icon-btn" id="playBtn" aria-label="Play soundtrack"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-play" fill="currentColor" d="M8 5v14l11-7z"/><path class="i-pause" fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <span id="playerState" role="status">Sound off</span>
+  <button type="button" class="icon-btn" id="muteBtn" aria-label="Mute soundtrack" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3z"/><path class="i-wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/><path class="i-x" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <input id="vol" type="range" min="0" max="100" value="70" aria-label="Soundtrack volume">
+</div>
+<div class="ring-tip" id="ringTip" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<link rel="modulepreload" href="three-scene.js"><link rel="modulepreload" href="opening.js"><link rel="modulepreload" href="assets/dragon/mesh.js">
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

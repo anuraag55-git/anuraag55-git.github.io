@@ -81,6 +81,7 @@ data.js                   Text, links and project facts
 app.js, features.js       Navigation, project pages, interactions
 opening.js, dragon.js     Opening film, dragon and ring weapon
 three-scene.js, stage.js  Scene, camera, lighting, quality levels
+pace.js                   Even frame timing and gradual resolution scaling
 worlds3d.js, rings.js     Project worlds and the ten rings
 weather.js, finish.js     Particles and surface materials
 assets/                   Images, fonts, audio, 3D data
@@ -100,6 +101,7 @@ These are captures of the running site.
 ## Testing and limitations
 
 - Tested in Chrome at desktop and phone sizes, and an earlier build in WebKitGTK.
+- Integrated graphics get their own quality level: every effect stays on, and the render resolution adjusts in small steps to hold an even frame rate. This was tested in a simulated run, not on a physical AMD laptop.
 - Not yet tested in Safari, in Firefox or on physical phones.
 - The AEGIS source is private, so the site shows no screenshots of it.
 - Third-party terms are in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

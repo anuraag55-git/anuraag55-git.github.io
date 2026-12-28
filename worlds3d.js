@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { finish, stoneMap } from './finish.js';
 import { mergeVertices } from './vendor/three/BufferGeometryUtils.js';
 import { Reflector } from './vendor/three/Reflector.js';
-import { makeEnvironment, NOT_REFLECTED, NOISE, NOISE_TEX, makeSky, makeSparks, makeMist, glow } from './stage.js';
+import { makeEnvironment, NOT_REFLECTED, NOISE, NOISE_TEX, makeSky, makeSparks, makeMist, glow, steady } from './stage.js';
 import { RING_COLORS, MONTHLY, MIDI_NOTES } from './rings.js';
 import { audioContext } from './audio.js';
 
@@ -58,7 +58,7 @@ function floor(ctx, y, color, line, kind = 'rings', size = 70) {
         c+=cL*g*(.26+wave*3.+uHeat*.5)*smoothstep(26.,2.,r)+cL*wave*.35; float a=smoothstep(${(size / 2).toFixed(1)},${(size / 5).toFixed(1)},r); gl_FragColor=vec4(c,a); ${OUT} }` };
   const g = new THREE.PlaneGeometry(size, size), rf = ctx.tier.reflect; let m;
   if (rf) { m = new Reflector(g, { textureWidth: Math.round(innerWidth * rf), textureHeight: Math.round(innerHeight * rf), clipBias: 0.002, shader: sh, multisample: 0 }); m.material.defines = { REFLECT: 1 }; } else m = new THREE.Mesh(g, new THREE.ShaderMaterial(sh));
-  const mu = m.material.uniforms; mu.tN = NOISE_TEX; mu.tFin = stoneMap; m.material.transparent = true; m.position.y = y; m.rotation.x = -Math.PI / 2; m.renderOrder = -2; m.userData.u = mu; return m;
+  const mu = m.material.uniforms; mu.tN = NOISE_TEX; mu.tFin = stoneMap; steady(m); m.material.transparent = true; m.position.y = y; m.rotation.x = -Math.PI / 2; m.renderOrder = -2; m.userData.u = mu; return m;
 }
 /* glowing tube with light running along it */
 function flow(curve, color, { r = 0.03, seg = 80, speed = 0.4, rep = 3, base = 0.25 } = {}) {

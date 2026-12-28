@@ -413,6 +413,7 @@ body[data-scene=projects] .scrim { opacity: .72; } body[data-scene=evidence] .sc
 html { background: var(--ground); }
 body:not(.no-webgl) { background: #05060c url(assets/scene/first.webp) 50% 42% / cover fixed no-repeat; }
 #c { opacity: 0; transition: opacity .7s; } body.drawn #c { opacity: 1; }
+body.settled:not(.no-webgl) { background: #05060c; } /* once the scene covers it, a fixed picture behind the page only costs repaints */
 @media (prefers-reduced-motion: reduce) { #c { transition: none; } }
 
 /* a pool of shade behind the closing lines and the name, where the sun is brightest */

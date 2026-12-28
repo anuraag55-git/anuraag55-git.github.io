@@ -114,9 +114,9 @@ const techList = (t) => el('ul', { className: 'tech' }, ...t.map((x) => el('li',
 PROJECT_ORDER.forEach((key) => {
   const p = PROJECTS[key];
 const row = el('article', { className: 'project', style: `--ring:${RINGS[p.ring].color}` },
-    el('button', { type: 'button', className: 'porthole', 'data-ring': p.ring, 'data-ring-scale': 1.4, 'data-ring-yaw': 0.12, 'aria-label': `Enter the ${p.title} world`, onclick: () => openProject(key) }, el('img', { src: `assets/world-${key}.jpg`, alt: '', width: 720, height: 720, loading: 'lazy', decoding: 'async' })),
+    el('button', { type: 'button', className: 'porthole', 'data-world': key, 'data-ring': p.ring, 'data-ring-scale': 1.4, 'data-ring-yaw': 0.12, 'aria-label': `Enter the ${p.title} world`, onclick: () => openProject(key) }, el('img', { src: `assets/world-${key}.jpg`, alt: '', width: 720, height: 720, loading: 'lazy', decoding: 'async' })),
     el('div', {}, el('h3', { textContent: p.title }), el('p', { className: 'short', textContent: p.short }), el('p', { className: 'body', textContent: RING_TEXT[key] }), techList(p.tech),
-      el('div', { className: 'actions' }, el('button', { type: 'button', className: 'btn primary', textContent: 'Enter this world', onclick: () => openProject(key) }), el('a', { className: 'btn', href: p.links[0].href, target: '_blank', rel: 'noopener noreferrer', textContent: p.links[0].text }))));
+      el('div', { className: 'actions' }, el('button', { type: 'button', className: 'btn primary', textContent: 'Enter this world', 'data-world': key, onclick: () => openProject(key) }), el('a', { className: 'btn', href: p.links[0].href, target: '_blank', rel: 'noopener noreferrer', textContent: p.links[0].text }))));
   $('projectList').append(row);
 });
 function shot(g, title, list, i) {
@@ -223,6 +223,9 @@ function onWorldScroll() {
 }
 WS.addEventListener('scroll', () => requestAnimationFrame(onWorldScroll), { passive: true });
 const remember = (hash) => { try { history.pushState(null, '', hash); } catch (e) { /* some preview frames forbid it */ } };
+/* reaching for a project button is enough notice to have its world ready before the click lands */
+const reach = (e) => { const b = e.target.closest && e.target.closest('button[data-world]'); if (b && scene && scene.prepareWorld) scene.prepareWorld(b.dataset.world); };
+['pointerover', 'pointerdown', 'focusin'].forEach((n) => document.addEventListener(n, reach, { passive: true }));
 async function openProject(key, fromUrl) {
   if (busy || openKey) return; busy = true; savedY = scrollY; if (lenis) lenis.stop();
   const back = document.activeElement; page.style.transition = 'opacity .5s'; page.style.opacity = 0;

@@ -1,6 +1,8 @@
 /* The lake of the Ten Rings: opening sequence, ring choreography, camera, portals and finale.
    One renderer and one loop draw everything, including the project worlds. */
 import * as THREE from 'three';
+import { Pace } from './pace.js';
+import { FORCED, cadence } from './stage.js';
 import { makeRing, makeNameRing, RING_COLORS, ringUniforms, disposeTree } from './rings.js';
 import { finish, setDetail, loadFinish } from './finish.js';
 import { loadRanges, TIERS, Lens, bakeNoise, makeRenderer, pickTier, makeEnvironment, makeSky, makeMountains, makeWater, makeMist, makeSparks, glow, NOT_REFLECTED } from './stage.js';
@@ -44,29 +46,30 @@ const S = {
 };
 
 /* ═════════ boot ═════════ */
+let pace, beat = 0;
 export async function boot({ canvas: c, level, onProgress, onHover, onAssembled, onSeal, onLock }) {
   canvas = c; if (level) S.level = level; if (onHover) S.onHover = onHover; if (onAssembled) S.onShock = onAssembled; S.onSeal = onSeal; S.onLock = onLock || (() => {});
-  renderer = makeRenderer(canvas);
-  tierName = pickTier(renderer.getContext()); 
-  tier = { ...TIERS[tierName] }; setDetail(tier.detail >= 0.5);
+  tierName = pickTier(); tier = { ...TIERS[tierName] }; renderer = makeRenderer(canvas, tier); pace = new Pace(renderer.getContext(), { fixed: !!FORCED || tierName === 'soft', start: tierName === 'laptop' ? 0.82 : 1, floor: tierName === 'high' ? 0.7 : 0.6, eager: tierName === 'high' }); setDetail(tier.detail >= 0.5);
   camera = new THREE.PerspectiveCamera(42, 1, 0.1, 500); camera.layers.enable(NOT_REFLECTED);
   camera.position.set(0, 3.2, 12);
   scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x0a0818, 0.012);
   env = makeEnvironment(renderer); scene.environment = env;
   bakeNoise(renderer);
-  lens = new Lens(renderer);
+  lens = new Lens(renderer); lens.s = pace.scale; cadence.shared = tierName !== 'high';
   buildLake(); resize();
   onProgress(0.15);
   buildTrails(); ready = true; last = performance.now(); renderer.setAnimationLoop(frame); requestAnimationFrame(() => { loadRanges(mountains, renderer); loadFinish(renderer); }); // the slide is alive while the rings are still being made
-  addEventListener('resize', resize);
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 90); }); // buffers are rebuilt once, when the window has settled
   addEventListener('pointermove', (e) => { S.px = (e.clientX / innerWidth) * 2 - 1; S.py = -(e.clientY / innerHeight) * 2 + 1; S.cx = e.clientX; S.cy = e.clientY; S.moved = true; S.over = e.target; }, { passive: true });
   /* the dragon comes first: its files and shaders are ready before the film starts, and the site's own rings are made later, behind ENTER */
   const film = new Opening(tier, reduced, renderer); film.onLock = () => { S.shock = 0; S.flashAmt = 0.5; S.flash.set('#2f8dff'); S.onLock(); };
   try {
     await film.load((k) => onProgress(0.2 + 0.6 * k)); if (S.introDone) film.dispose(); else {
       film.layout(narrow(), seal.y()); tintTrails(TRAIL); scene.add(film.group); film.maps.forEach((q) => renderer.initTexture(q));
-      if (renderer.compileAsync) { renderer.setRenderTarget(tier.post ? lens.rt : null); const done = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null); await Promise.race([done, new Promise((r) => setTimeout(r, 2500))]); }
-      opening = film; S.black = Math.min(S.black, 0.12); S.dawn = Math.max(S.dawn || 0, 0.3); if (mountains.userData.want) mountains.userData.u.uMix.value = 1; film.start(); update(0, 0); draw(); last = performance.now(); // one still frame uploads everything, so the first moving frame is not the slow one
+      if (renderer.compileAsync) { renderer.setRenderTarget(tier.post ? lens.rt : null); const done = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
+        while (rings.length < 10 && !S.introDone) { buildRings(false); await new Promise((r) => setTimeout(r)); } // the drivers are compiling on other threads, so use the wait to make the site's rings
+        await Promise.race([done, new Promise((r) => setTimeout(r, 2500))]); }
+      opening = film; S.black = Math.min(S.black, 0.12); S.dawn = Math.max(S.dawn || 0, 0.3); if (mountains.userData.want) mountains.userData.u.uMix.value = 1; film.start(); if (rings.length === 10) warm(scene, rings); update(0, 0); draw(); last = performance.now(); // one still frame uploads everything, so the first moving frame is not the slow one
     }
   } catch (err) { console.warn('Opening film unavailable; going straight to ENTER.', err); film.dispose(); opening = null; S.onLock(); }
   onProgress(1);
@@ -248,11 +251,32 @@ export async function openWorld(keyName, opts = {}) {
   if (document.fonts) await document.fonts.ready;
   if (S.mode !== 'lake') return false;
   portal.i = PROJECTS[keyName].ring; portal.key = keyName; portal.t = 0; portal.opts = opts; S.mode = 'leaving'; S.visited.add(portal.i);
-  portal.q0 = null; setCursor(-1);
+  portal.q0 = null; portal.wait = 0; prepareWorld(keyName); setCursor(-1);
   return new Promise((ok) => { portal.done = ok; });
 }
+/* One small hidden frame sends geometry, textures and shadow shaders to the graphics card before anyone sees them. */
+function warm(sc, hidden = []) {
+  if (!lens.rt) return; const seen = hidden.map((g) => [g.visible, g.position.clone()]); hidden.forEach((g) => { g.visible = true; g.position.set(0, 3, 0); });
+  const mask = camera.layers.mask, off = []; camera.layers.enableAll(); sc.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; off.push(o); } });
+  renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled; renderer.setRenderTarget(lens.Q); renderer.render(sc, camera); renderer.setRenderTarget(null);
+  camera.layers.mask = mask; off.forEach((o) => { o.frustumCulled = true; }); hidden.forEach((g, i) => { g.visible = seen[i][0]; g.position.copy(seen[i][1]); });
+}
+/* A project's world is made when the visitor reaches for its button, not in the middle of the flight through the ring. */
+let prep = null;
+const drop = () => { if (prep && prep.w) { prep.w.dispose(); disposeTree(prep.w.scene); } prep = null; };
+export function prepareWorld(keyName) {
+  if (!ready || !PROJECTS[keyName] || !S.introDone || !['lake', 'leaving'].includes(S.mode)) return null; if (prep && prep.key === keyName) return prep.job;
+  drop(); const me = prep = { key: keyName };
+  me.job = (async () => {
+    worlds = worlds || await import('./worlds3d.js'); if (document.fonts) await document.fonts.ready; if (prep !== me) return;
+    me.w = worlds.build(keyName, { env, tier, reduced, camera, renderer, makeRing, level: S.level });
+    if (lens.rt && renderer.compileAsync) { renderer.setRenderTarget(lens.rt); const c = renderer.compileAsync(me.w.scene, camera); renderer.setRenderTarget(null); await Promise.race([c, new Promise((r) => setTimeout(r, 3000))]); }
+    if (prep !== me) return; warm(me.w.scene); me.ok = true;
+  })().catch((err) => { console.warn(err); if (prep === me) prep = null; });
+  return me.job;
+}
 function swapIn() {
-  world = worlds.build(portal.key, { env, tier, reduced, camera, renderer, makeRing, level: S.level });
+  if (prep && prep.key === portal.key && prep.w) { world = prep.w; prep = null; } else { drop(); world = worlds.build(portal.key, { env, tier, reduced, camera, renderer, makeRing, level: S.level }); }
   worldP = worldPT = 0; cam.saved = [cam.p.clone(), cam.l.clone()]; world.at(0, cam.p, cam.l); S.mode = 'world'; S.worldAt = elapsed; S.warp = 1;
   resize(); portal.done(world.api);
 }
@@ -278,7 +302,7 @@ export function finishIntro(hard) {
   if (hard) { S.snap = true; rings.forEach((g, i) => { heroSlot(i, elapsed, tgt); g.userData.pos.copy(tgt.p).multiplyScalar(1.35); g.userData.vel.set(0, 0, 0); g.userData.s = tgt.s * 0.6; }); S.section = 'top'; cameraTarget(elapsed); cam.p.copy(want.p); cam.l.copy(want.l); }
 }
 export function setSection(name) {
-  if (name === S.section) return; S.section = name;
+  if (name === S.section) return; S.section = name; relieve();
   if (!S.introDone || reduced) return;
   rings.forEach((g, i) => { const v = g.userData.vel; v.x += Math.cos(i * 1.7) * 3.2; v.y += Math.sin(i * 1.7) * 2.6 + 1; v.z += 2; }); // a push, so they curve to the next formation
   if (name === 'contact') S.finale = false;
@@ -303,7 +327,7 @@ function updateGuest(dt, t) {
 export function pulse(i) { if (rings[i]) rings[i].userData.boost = 1; }
 export function setPaused(p) { if (!ready) return; renderer.setAnimationLoop(p ? null : frame); last = performance.now(); }
 export function debug() {
-  return { tier: tierName, mode: S.mode, section: S.section, intro: S.introDone, entered: S.entered, hover: seal.h, film: opening ? { t: opening.t, locked: opening.locked } : null, salute: S.salute > 0, guest: !!guest, wheel: S.wheel, ms: S.ms, memory: { ...renderer.info.memory }, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+  return { tier: tierName, mode: S.mode, section: S.section, intro: S.introDone, entered: S.entered, hover: seal.h, film: opening ? { t: opening.t, locked: opening.locked } : null, salute: S.salute > 0, guest: !!guest, wheel: S.wheel, pace: pace && pace.report(), memory: { ...renderer.info.memory }, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
     rings: rings.map((g) => { _a.copy(g.userData.pos).project(camera); return [Math.round((_a.x * 0.5 + 0.5) * innerWidth), Math.round((0.5 - _a.y * 0.5) * innerHeight), +g.userData.s.toFixed(2)]; }) };
 }
 /* test hook: advance the clock without waiting, then draw one frame */
@@ -324,21 +348,22 @@ export function pickAt(x, y, el) { S.px = (x / innerWidth) * 2 - 1; S.py = -(y /
 /* ═════════ sizing and adaptive quality ═════════ */
 function resize() {
   const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, tier.dpr);
-  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); camera.aspect = w / h;
+  if (resize.w !== w || resize.h !== h || resize.d !== dpr) { resize.w = w; resize.h = h; resize.d = dpr; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); } camera.aspect = w / h;
   if (world) { const wide = w > 900; camera.setViewOffset(w, h, wide ? -w * 0.2 : 0, wide ? 0 : h * 0.2, w, h); } else camera.clearViewOffset();
   camera.updateProjectionMatrix(); lens.configure(tier, w * dpr, h * dpr); sparks.userData.u.uPx.value = dpr;
 }
-let acc = 0, cnt = 0, settle = 0;
-function adapt(ms) {
-  if (document.hidden || ms > 400) return; acc += ms; if (++cnt < 90) return;
-  const avg = acc / cnt; S.ms = +avg.toFixed(1); acc = cnt = 0; if (settle++ < 1 || avg < 26 || new URLSearchParams(location.search).has('quality')) return;
-  if (tier.dof) tier.dof = false; else if (tier.dpr > 1.05) tier.dpr = Math.max(1, tier.dpr - 0.3); else if (tier.msaa) tier.msaa = 0; else if (tier.post) tier.post = false; else if (tier.dpr > 0.7) tier.dpr -= 0.15; else return;
-  renderer.shadowMap.enabled = renderer.shadowMap.enabled && tier.dof; settle = 0; resize();
-}
+/* Effects are never switched off while someone is watching: resolution moves in steps too small to notice (pace.js).
+   Only a card that cannot keep up even at the lowest step gives up the lens blur, and then between sections. */
+function relieve() { if (pace.strain > 6000 && tier.post && !S.relieved) { S.relieved = true; tier.dof = false; tier.msaa = Math.min(tier.msaa, 2); resize(); } }
 
 /* ═════════ frame ═════════ */
-function frame(now) { const raw = Math.min(now - last, 1000); last = now; adapt(raw); update(Math.min(raw / 1000, 0.05), raw / 1000); draw(); }
-function draw() { const inside = world && S.mode !== 'lake' && S.mode !== 'leaving'; if (inside) lens.aim(world.sun, camera, world.shaft); else lens.aim(sky.userData.u.uSun.value, camera, (['top', 'rings', 'contact'].includes(S.section) ? (narrow() ? 0.16 : 0.55) : 0.12) * (S.dawn || 0)); lens.render(inside ? world.scene : scene, camera); if (++S.frames === 2) document.body.classList.add('drawn'); }
+function frame(now) {
+  const gap = now - beat; beat = now; if (!pace.beat(gap)) return;
+  const raw = Math.min(now - last, 1000), at = performance.now(); last = now; const even = pace.step(raw);
+  pace.begin(); update(Math.min(even / 1000, 0.05), raw / 1000); draw(); pace.end();
+  if (pace.settle(raw, performance.now() - at) && lens.rt) lens.scale(pace.scale);
+}
+function draw() { const inside = world && S.mode !== 'lake' && S.mode !== 'leaving'; if (inside) lens.aim(world.sun, camera, world.shaft); else lens.aim(sky.userData.u.uSun.value, camera, (['top', 'rings', 'contact'].includes(S.section) ? (narrow() ? 0.16 : 0.55) : 0.12) * (S.dawn || 0)); lens.render(inside ? world.scene : scene, camera); if (++S.frames === 2) { document.body.classList.add('drawn'); setTimeout(() => document.body.classList.add('settled'), 1200); } }
 
 function update(dt, wall = dt) {
   elapsed += reduced ? 0 : dt; const t = elapsed;
@@ -377,7 +402,7 @@ function update(dt, wall = dt) {
 
   /* portal: the chosen ring turns to face you and you go through it */
   if (opening) { if (opening.narrow !== narrow() && !S.entered) opening.layout(narrow(), seal.y()); opening.update(dt, wall, camera, S.mx, S.my, seal.hover); }
-  let pk = 0; if (S.mode === 'leaving') { portal.t += Math.min(wall, 0.1); pk = clamp(portal.t / portal.dur, 0, 1); }
+  let pk = 0; if (S.mode === 'leaving') { const set = prep && prep.key === portal.key && prep.ok || !prep || portal.wait > 4, hold = portal.dur * 0.42; portal.wait += wall; portal.t = set ? portal.t + Math.min(wall, 0.1) : Math.min(hold, portal.t + Math.min(wall, 0.05)); pk = clamp(portal.t / portal.dur, 0, 1); } // the ring waits, facing you, until the world behind it is ready
   camera.position.copy(cam.p); camera.lookAt(cam.l); camera.updateMatrixWorld();
 
   if (opening && opening.locked && !S.entered && rings.length < 10 && opening.t > opening.lockAt + 0.8 + rings.length * 0.14) buildRings(false);
